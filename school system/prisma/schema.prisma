@@ -1,0 +1,128 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = "postgresql://postgres:Axmed007@localhost:5432/school_db"
+}
+
+
+
+
+
+enum Role {
+  admin
+  user
+}
+
+model User {
+  id       Int    @id @default(autoincrement())
+  name     String
+  email    String @unique
+  password String  
+  role     Role   @default(user)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Teacher {
+  id            Int       @id @default(autoincrement())
+  name          String
+  email         String @unique
+  qualification String
+  gender        String
+  phone         Int
+  address       String
+  is_deleted Boolean  @default(false) // Recycle pin 
+   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+
+  subjectId     Int
+  subject       Subject   @relation(fields: [subjectId], references: [id])
+
+  classes       Class[]   // Teacher can teach multiple classes
+
+  attendances  Attendance[]
+}
+
+model Student {
+  id           Int       @id @default(autoincrement())
+  fullname     String
+  parentname   String
+  gender       String
+  address      String
+  dateOfBirth  DateTime
+  phone        Int
+  parentphone  Int
+  is_deleted Boolean  @default(false) // Recycle pin 
+   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  class        Class     @relation(fields: [classId], references: [id])
+  classId      Int
+
+  attendances  Attendance[]
+  payments     Payment[]
+}
+
+model Class {
+  id        Int       @id @default(autoincrement())
+  name      String
+  is_deleted Boolean  @default(false) // Recycle pin 
+   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  students  Student[]
+  teachers  Teacher[]
+}
+
+model Subject {
+  id        Int       @id @default(autoincrement())
+  name      String
+    is_deleted Boolean  @default(false) // Recycle pin 
+     createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  teachers  Teacher[]
+}
+
+model Attendance {
+  id         Int      @id @default(autoincrement())
+  date       DateTime
+  status     String
+  is_deleted Boolean  @default(false) // Recycle pin 
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  student    Student  @relation(fields: [studentId], references: [id])
+  studentId  Int
+
+
+  teacher Teacher @relation(fields: [teacherId], references: [id])
+  teacherId Int
+}
+
+model Payment {
+  id         Int      @id @default(autoincrement())
+  name       String
+  date       DateTime
+  amount     Int
+  status     String
+    is_deleted Boolean  @default(false) // Recycle pin 
+     createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  student    Student  @relation(fields: [studentId], references: [id])
+  studentId  Int
+}
+
+
